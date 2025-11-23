@@ -1,0 +1,415 @@
+<html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bureau Personnel – LiliTech</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Roboto", sans-serif;
+      color: #f0f0f0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: #023373;
+      background-image:
+        radial-gradient(circle at 15% 25%, rgba(99,216,242,0.45) 0%, rgba(99,216,242,0) 45%),
+        radial-gradient(circle at 75% 65%, rgba(61,173,217,0.4) 0%, rgba(61,173,217,0) 50%),
+        radial-gradient(circle at 40% 80%, rgba(4,157,217,0.35) 0%, rgba(4,157,217,0) 45%),
+        radial-gradient(circle at 90% 30%, rgba(4,135,217,0.45) 0%, rgba(4,135,217,0) 50%),
+        radial-gradient(circle at 55% 10%, rgba(2,51,115,0.5) 0%, rgba(2,51,115,0) 40%);
+      background-attachment: fixed;
+      background-size: cover;
+    }
+
+    header {
+      position: relative;
+      text-align: center;
+      padding: 1em;
+      background: rgba(0, 0, 0, 0.55);
+      font-size: 1.5em;
+      color: #63D8F2;
+      text-shadow: 0 0 6px #049DD9;
+      font-weight: 600;
+    }
+
+    #activeBlockHint {
+      display: block;
+      font-size: 0.6em;
+      color: #99e0f7;
+      text-shadow: none;
+      font-weight: normal;
+      margin-top: 4px;
+    }
+
+    /* Encadré flottant */
+    #floatingHint {
+      position: fixed;
+      bottom: 15px;
+      right: 15px;
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid #63D8F2;
+      border-radius: 8px;
+      padding: 0.5em 0.8em;
+      font-size: 0.9em;
+      color: #63D8F2;
+      box-shadow: 0 0 10px rgba(99, 216, 242, 0.5);
+      display: none;
+      backdrop-filter: blur(4px);
+    }
+
+    #langButton {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      padding: 0.2em 0.5em;
+      font-size: 0.7em;
+      background: #049DD9;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    #langButton:hover {
+      background: #63D8F2;
+      color: #023373;
+      transform: translateY(-1px);
+    }
+
+    #buttons {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    button {
+      border: none;
+      padding: 0.2em 0.5em;
+      font-size: 0.7em;
+      border-radius: 5px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+      background: #049DD9;
+    }
+
+    button:hover {
+      background: #63D8F2;
+      color: #023373;
+      transform: translateY(-1px);
+    }
+
+    .delete-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      border: none;
+      background: #c94343;
+      color: #fff;
+      font-size: 0.6em;
+      border-radius: 4px;
+      padding: 0.2em 0.4em;
+      cursor: pointer;
+      display: none;
+    }
+
+    .delete-btn:hover { background: #ff5454; }
+
+    main {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.2em;
+      padding: 1.4em;
+      flex: 1;
+    }
+
+    section {
+      position: relative;
+      background: #000;
+      border-radius: 10px;
+      padding: 1em 1.2em;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+      transition: transform 0.25s ease, background 0.3s ease;
+    }
+
+    section:hover { transform: translateY(-3px); background: #111; }
+
+    section.hovered {
+      outline: 2px solid #63D8F2;
+      box-shadow: 0 0 10px rgba(99, 216, 242, 0.7);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.1em;
+      border-left: 4px solid #63D8F2;
+      padding-left: 0.5em;
+      color: #63D8F2;
+    }
+
+    a {
+      display: block;
+      color: #ffffff;
+      text-decoration: none;
+      padding: 4px 0;
+      border-radius: 3px;
+      transition: background 0.2s, color 0.2s;
+      word-wrap: break-word;
+    }
+
+    a:hover { background: rgba(255, 255, 255, 0.15); color: #63D8F2; }
+
+    ul { padding: 0; list-style: none; }
+
+    footer {
+      text-align: center;
+      padding: 0.8em;
+      font-size: 0.9em;
+      background: rgba(0, 0, 0, 0.55);
+      color: #ccc;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    💠 <span id="titleText">Mon Bureau Personnel – LiliTech</span>
+    <span id="activeBlockHint">Bloc actif : 🧩 agent IA</span>
+
+    <button id="langButton">🇫🇷 FR</button>
+    <div id="buttons">
+      <button id="editButton">✏️ Modifier</button>
+      <button id="addLinkButton">➕ Lien</button>
+      <button id="addBlockButton">🧱 Bloc</button>
+      <button id="saveButton">💾 Enregistrer</button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    
+
+    <section class="">
+      <button class="delete-btn" style="display: none;">❌</button>
+      <h2 contenteditable="false">IA</h2>
+      <ul>
+        <li><a href="https://www.theverge.com" target="_blank" contenteditable="false"><br></a></li>
+      <li><a href="https://claude.ai/new" target="_blank" contenteditable="false">Claude</a></li><li><a href="https://chatgpt.com/" target="_blank" contenteditable="false">ChatGPT</a></li><li><a href="https://bolt.new/~/sb1-zqhsj7bf" target="_blank" contenteditable="false">Bolt création ap code</a></li><li><a href="https://quillbot.com/fr/correcteur-orthographe" target="_blank" contenteditable="false"><br></a></li><li><a href="https://discord.com/channels/1071395744654831626/1071395745242038294" target="_blank" contenteditable="false">discord</a></li><li><a href="https://www.perplexity.ai/" target="_blank" contenteditable="false">Perplexity</a></li><li><a href="https://geniart.fr/" target="_blank" contenteditable="false">Géniart</a></li><li><a href="https://gemini.google.com/app?hl=fr" target="_blank" contenteditable="false">gemini</a></li></ul>
+    </section>
+  <section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 agent IA</h2>
+          <ul><li><a href="https://poe.com/" target="_blank" contenteditable="false">POE</a></li><li><a href="https://theresanaiforthat.com/" target="_blank" contenteditable="false">There's an AI for that</a></li><li><a href="https://notebooklm.google.com/notebook/044d2ffe-f740-48e1-9a20-03f26269d47d" target="_blank" contenteditable="false">notebooklm</a></li><li><a href="https://www.canva.com/" target="_blank" contenteditable="true">canva</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 video to video</h2>
+          <ul><li><a href="https://app.goenhance.ai/vid2vid" target="_blank" contenteditable="false">video vers anime</a></li><li><a href="https://dream-machine.lumalabs.ai/" target="_blank" contenteditable="false">modifier une video</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 image to video</h2>
+          <ul><li><a href="https://www.dzine.ai/canvas?id=18865651" target="_blank" contenteditable="false">Dzine</a></li><li><a href="https://boolv.video/app/workspace" target="_blank" contenteditable="false">clip Etsy (lien direct Etsy)</a></li><li><a href="https://clip.opus.pro/dashboard" target="_blank" contenteditable="false">Opus ai clip</a></li><li><a href="https://www.topview.ai/dashboard/collect/assets" target="_blank" contenteditable="false">CapCut</a></li><li><a href="https://aiapp-fr.vidnoz.com/" target="_blank" contenteditable="false">vidnoz</a></li><li><a href="https://www.adobe.com/home?acomLocale=fr&amp;mv=other&amp;promoid=LLVYT1CM" target="_blank" contenteditable="false">Firely</a></li><li><a href="https://app.klingai.com/global/user-assets/materials" target="_blank" contenteditable="false">Kling.ai</a></li><li><a href="https://app.runwayml.com/video-tools/teams/vanilletoulouse/ai-tools/generate?mode=tools&amp;sessionId=70d9bc0d-4789-4a9d-b08d-958a5ae5253b" target="_blank" contenteditable="false">Runway</a></li><li><a href="https://pollo.ai/app/ai-shorts" target="_blank" contenteditable="false">video courtes</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 assistant ia</h2>
+          <ul><li><a href="https://www.imggood.com/ai-poster-generator?ref=taaft&amp;utm_source=taaft&amp;utm_medium=referral" target="_blank" contenteditable="false">générateur d'affiches</a></li><li><a href="https://kolors-ai.com/" target="_blank" contenteditable="false">color ia - affiches et bd</a></li><li><a href="https://www.topview.ai/dashboard/collect/assets" target="_blank" contenteditable="false">mockup bracelets</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 Etsy</h2>
+          <ul><li><a href="https://app.etsygenerator.com/dashboard" target="_blank" contenteditable="false">Générateur de description Etsy</a></li><li><a href="https://chatgpt.com/g/g-IPhekPbYD-etsy-seo-expert?ref=taaft&amp;utm_source=taaft&amp;utm_medium=referral" target="_blank" contenteditable="false">SEO expert etsy</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 albums à colorier</h2>
+          <ul><li><a href="https://www.ipage.ai/" target="_blank" contenteditable="false">photo vers coloriage</a></li><li><a href="https://dashtoon.com/studio" target="_blank" contenteditable="false">création de bandes dessinées</a></li><li><a href="https://www.howtoleverageai.com/midjourney-coloring-book-prompt-generator" target="_blank" contenteditable="false">générateur d'images à colorier Midjourney</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 divers</h2>
+          <ul><li><a href="https://aihumanizer.net/?ref=taaft&amp;utm_source=taaft&amp;utm_medium=referral" target="_blank" contenteditable="false">texte IA traduit en texte humain</a></li><li><a href="https://dashtoon.com/studio" target="_blank" contenteditable="false"><br></a></li><li><a href="https://quillbot.com/fr/correcteur-orthographe" target="_blank" contenteditable="false">correcteur d'orthographe</a></li><li><a href="https://gamma.app/#all" target="_blank" contenteditable="false">gamma</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 mini outils </h2>
+          <ul><li><a href="https://theresanaiforthat.com/@naeemshahmusici/floral-objects/" target="_blank" contenteditable="false">fleurs à répétition</a></li><li><a href="https://theresanaiforthat.com/@niltonjr/miniature-construction-site-assembling-a-perfect/" target="_blank" contenteditable="false">chantier miniature</a></li><li><a href="https://theresanaiforthat.com/@mdjahid-32/mini-craft/" target="_blank" contenteditable="false">mini personnages</a></li><li><a href="https://theresanaiforthat.com/@niltonjr/miniature-reality-inside-the-pickle-jar/" target="_blank" contenteditable="false">mini personnage dans bocal à cornichons</a></li><li><a href="https://free.theresanaiforthat.com/@matthiasbozek/chaos-technology-limited/" target="_blank" contenteditable="false">tourbillon et éclaboussures</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 images</h2>
+          <ul><li><a href="https://novaflick.ai/image/text_to_image" target="_blank" contenteditable="false">changer de décor avec personnage</a></li><li><a href="https://imagedescriber.online/fr" target="_blank" contenteditable="false">image describer</a></li><li><a href="https://www.freepik.com/free-photos-vectors/pillow-mockup/2?log-in=facebook" target="_blank" contenteditable="false">Freepick images gratuites</a></li><li><a href="https://app.photoroom.com/your-content/designs" target="_blank" contenteditable="false">Photoroom</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 prompteur</h2>
+          <ul><li><a href="https://www.g-prompter.com/en/prompt/vector" target="_blank" contenteditable="false">prompteur vectoriel</a></li><li><a href="https://promptomania.com/prompt-builder/" target="_blank" contenteditable="false">prompt pour Dall-e</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 références</h2>
+          <ul><li><a href="https://www.rawpixel.com/art-studio?page=1&amp;path=1525%7Csearch_tl-1593&amp;sort=curated" target="_blank" contenteditable="false">peintres célèbres</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 3D</h2>
+          <ul><li><a href="https://lumalabs.ai/dashboard/captures" target="_blank" contenteditable="false">Luma</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">🧩 canva</h2>
+          <ul><li><a href="https://creator.lottiefiles.com/new?workspace=d1aefd90-a625-458f-8a3d-4b0480ead7a5&amp;fileId=8f6c8c25-bcfd-4186-a577-017e61cabe5d" target="_blank" contenteditable="false">Loties</a></li></ul></section><section class="">
+          <button class="delete-btn" style="display: none;">❌</button>
+          <h2 contenteditable="false">Audio</h2>
+          <ul><li><a href="https://elevenlabs.io/app/home" target="_blank" contenteditable="false">mets une voix sur un texte</a></li><li><a href="https://www.pippit.ai/editor/88801183-BA98-420A-B0B9-7CC7BFDBC696?tab_name=video_generator&amp;sub_tab=video&amp;edit_type=edit&amp;page_from=direct&amp;enter_from=edit&amp;scenario=custom&amp;workspaceId=7556974123121983549&amp;spaceId=7556941178311410689&amp;tab_name=video_generator&amp;sub_tab=video&amp;edit_type=edit&amp;scenario=custom&amp;workspaceId=7556974123121983549&amp;spaceId=7556941178311410689" target="_blank" contenteditable="false">ajouter une voix sur une video</a></li><li><a href="https://songer.co/" target="_blank" contenteditable="false">songer</a></li></ul></section></main>
+
+  <footer>© 2025 LiliTech – Bureau Personnel</footer>
+
+  <!-- Encadré flottant -->
+  <div id="floatingHint" style="display: block;">Bloc actif : 🧩 agent IA</div>
+
+  <script>
+    const buttons = {
+      edit: document.getElementById("editButton"),
+      addLink: document.getElementById("addLinkButton"),
+      addBlock: document.getElementById("addBlockButton"),
+      save: document.getElementById("saveButton"),
+      lang: document.getElementById("langButton"),
+    };
+
+    const main = document.getElementById("mainContent");
+    const titleText = document.getElementById("titleText");
+    const activeBlockHint = document.getElementById("activeBlockHint");
+    const floatingHint = document.getElementById("floatingHint");
+    let editMode = false;
+    let hoveredSection = null;
+    let lastSelectedSection = null;
+    let lang = localStorage.getItem("dashboardLang") || "fr";
+
+    const i18n = {
+      fr: {
+        title: "Mon Bureau Personnel – LiliTech",
+        edit: "✏️ Modifier",
+        lock: "🔒 Verrouiller",
+        addLink: "➕ Lien",
+        addBlock: "🧱 Bloc",
+        save: "💾 Enregistrer",
+        footer: "© 2025 LiliTech – Bureau Personnel",
+        activeBlock: "Bloc actif :",
+        prompts: {
+          linkName: "Nom du lien :",
+          linkUrl: "Adresse (URL) :",
+          blockTitle: "Titre du nouveau bloc :",
+          confirmDelete: "Supprimer ce bloc ?"
+        }
+      },
+      en: {
+        title: "My Personal Dashboard – LiliTech",
+        edit: "✏️ Edit",
+        lock: "🔒 Lock",
+        addLink: "➕ Add Link",
+        addBlock: "🧱 Add Block",
+        save: "💾 Save",
+        footer: "© 2025 LiliTech – Personal Dashboard",
+        activeBlock: "Active block:",
+        prompts: {
+          linkName: "Link name:",
+          linkUrl: "Link address (URL):",
+          blockTitle: "New block title:",
+          confirmDelete: "Delete this block?"
+        }
+      }
+    };
+
+    function applyLanguage(lang) {
+      const l = i18n[lang];
+      titleText.textContent = l.title;
+      buttons.edit.textContent = editMode ? l.lock : l.edit;
+      buttons.addLink.textContent = l.addLink;
+      buttons.addBlock.textContent = l.addBlock;
+      buttons.save.textContent = l.save;
+      document.querySelector("footer").textContent = l.footer;
+      buttons.lang.textContent = lang === "fr" ? "🇫🇷 FR" : "🇬🇧 EN";
+      document.documentElement.lang = lang;
+    }
+
+    applyLanguage(lang);
+
+    buttons.lang.addEventListener("click", () => {
+      lang = lang === "fr" ? "en" : "fr";
+      localStorage.setItem("dashboardLang", lang);
+      applyLanguage(lang);
+    });
+
+    // Mode édition
+    buttons.edit.addEventListener("click", () => {
+      editMode = !editMode;
+      document.querySelectorAll("h2, a").forEach(el => el.setAttribute("contenteditable", editMode));
+      document.querySelectorAll(".delete-btn").forEach(btn => btn.style.display = editMode ? "inline" : "none");
+      buttons.edit.textContent = editMode ? i18n[lang].lock : i18n[lang].edit;
+    });
+
+    // Gestion du survol et bloc actif
+    main.addEventListener("mouseover", e => {
+      const section = e.target.closest("section");
+      if (section && section !== hoveredSection) {
+        if (hoveredSection) hoveredSection.classList.remove("hovered");
+        hoveredSection = section;
+        section.classList.add("hovered");
+        lastSelectedSection = section;
+        updateHints();
+      }
+    });
+
+    main.addEventListener("mouseleave", () => {
+      if (hoveredSection) hoveredSection.classList.remove("hovered");
+      updateHints();
+    });
+
+    // Mise à jour de l'indication
+    function updateHints() {
+      const l = i18n[lang];
+      const title = lastSelectedSection?.querySelector("h2")?.textContent || "";
+      if (title) {
+        activeBlockHint.textContent = l.activeBlock + " " + title;
+        floatingHint.textContent = l.activeBlock + " " + title;
+        floatingHint.style.display = "block";
+      } else {
+        activeBlockHint.textContent = "";
+        floatingHint.style.display = "none";
+      }
+    }
+
+    // Boutons suppression bloc
+    function initDeleteButton(btn) {
+      btn.addEventListener("click", e => {
+        const confirmText = i18n[lang].prompts.confirmDelete;
+        if (confirm(confirmText)) e.target.closest("section").remove();
+      });
+    }
+    document.querySelectorAll(".delete-btn").forEach(initDeleteButton);
+
+    // Ajout lien
+    buttons.addLink.addEventListener("click", () => {
+      const l = i18n[lang].prompts;
+      const targetSection = hoveredSection || lastSelectedSection || main.querySelector("section");
+      if (!targetSection) return;
+      const ul = targetSection.querySelector("ul");
+      const name = prompt(l.linkName);
+      const url = prompt(l.linkUrl);
+      if (name && url) {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="${url}" target="_blank" contenteditable="true">${name}</a>`;
+        ul.appendChild(li);
+      }
+    });
+
+    // Ajout bloc
+    buttons.addBlock.addEventListener("click", () => {
+      const l = i18n[lang].prompts;
+      const title = prompt(l.blockTitle);
+      if (title) {
+        const section = document.createElement("section");
+        section.innerHTML = `
+          <button class="delete-btn" style="display:${editMode ? 'inline' : 'none'};">❌</button>
+          <h2 contenteditable="true">🧩 ${title}</h2>
+          <ul></ul>`;
+        main.appendChild(section);
+        initDeleteButton(section.querySelector(".delete-btn"));
+      }
+    });
+
+    // Sauvegarde
+    buttons.save.addEventListener("click", () => {
+      const blob = new Blob([document.documentElement.outerHTML], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `bureau_personnel_LiliTech_${lang.toUpperCase()}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  </script>
+
+</body></html>
